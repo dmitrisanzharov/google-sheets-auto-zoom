@@ -1,7 +1,7 @@
 {
   "name": "googleSheetsAutoZoom_Dmitri",
   "displayName": "Google sheets auto zoom",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "google-sheets-auto-zoom",
   "author": "DmitriSanzharov",
   "scripts": {
@@ -30,7 +30,8 @@
       "activeTab"
     ],
     "host_permissions": [
-      "https://docs.google.com/spreadsheets/*"
+      "https://docs.google.com/spreadsheets/*",
+      "https://docs.google.com/document/*"
     ]
   }
 }
