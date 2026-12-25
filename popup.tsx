@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
 
 import {
-  getGoogleSheetIdFromUrl,
+  getGoogleWorkspaceFileFromUrl,
+  getSavedZoomForDocument,
   getSavedZoomForSheet,
+  setStoredDocumentZoomEntry,
   setStoredSheetZoomEntry
 } from "./helper/zoomStorage"
 
@@ -14,13 +16,17 @@ function IndexPopup() {
   useEffect(() => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const activeTab = tabs[0]
-      const googleSheetId = getGoogleSheetIdFromUrl(activeTab?.url)
+      const googleFile = getGoogleWorkspaceFileFromUrl(activeTab?.url)
 
-      if (!googleSheetId) {
+      if (!googleFile) {
         return
       }
 
-      getSavedZoomForSheet(googleSheetId).then((zoom) => {
+      const savedZoom =
+        googleFile.type === "sheet"
+          ? getSavedZoomForSheet(googleFile.id)
+          : getSavedZoomForDocument(googleFile.id)
+      savedZoom.then((zoom) => {
         setActiveZoom(zoom)
       })
     })
@@ -34,14 +40,21 @@ function IndexPopup() {
         return
       }
 
-      const googleSheetId = getGoogleSheetIdFromUrl(activeTab.url)
+      const googleFile = getGoogleWorkspaceFileFromUrl(activeTab.url)
 
-      if (!googleSheetId) {
-        console.warn("Google Sheet ID not found for current tab URL:", activeTab.url)
+      if (!googleFile) {
+        console.warn(
+          "Google Workspace file ID not found for current tab URL:",
+          activeTab.url
+        )
         return
       }
 
-      await setStoredSheetZoomEntry(googleSheetId, zoom)
+      if (googleFile.type === "sheet") {
+        await setStoredSheetZoomEntry(googleFile.id, zoom)
+      } else {
+        await setStoredDocumentZoomEntry(googleFile.id, zoom)
+      }
       setActiveZoom(zoom)
 
       chrome.tabs.sendMessage(
@@ -62,7 +75,9 @@ function IndexPopup() {
 
   return (
     <div style={{ padding: 12, width: 220 }}>
-      <h3 style={{ margin: "0 0 12px" }}>Google Sheets Zoom</h3>
+      <h3 style={{ margin: "0 0 12px" }}>
+        Google Sheets &amp; Docs Zoom
+      </h3>
 
       <div
         style={{
