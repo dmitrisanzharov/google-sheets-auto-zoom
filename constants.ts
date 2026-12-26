@@ -1,1 +1,1 @@
-export const DEFAULT_ZOOM = 125
+export const DEFAULT_ZOOM = 100
